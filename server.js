@@ -15,14 +15,15 @@ require("dotenv").config();
 const app = express();
 
 // ── Middlewares ──────────────────────────────────────────────────────────────
-app.use(
-    cors({
-        // En producción, reemplaza con el dominio de Power BI Service:
-        // origin: ["https://app.powerbi.com", "https://tu-dominio.com"]
-        origin: "*",
-    })
-);
-app.use(express.json({ limit: "2mb" })); // Los datos de PBI pueden ser grandes
+const corsOptions = {
+    origin: "*",
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "Accept", "Origin"],
+    optionsSuccessStatus: 204,
+};
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions)); // Responde explícitamente al preflight
+app.use(express.json({ limit: "2mb" }));
 
 // ── Cliente de Anthropic ─────────────────────────────────────────────────────
 const anthropic = new Anthropic({
